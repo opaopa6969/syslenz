@@ -109,14 +109,9 @@ mod tests {
             .expect("set_read_timeout");
         fast.write_all(b"SNAPSHOT\n").expect("write SNAPSHOT");
 
-        let mut buf = [0u8; 1024];
-        let n = fast
-            .read(&mut buf)
+        let mut first_byte = [0];
+        fast.read_exact(&mut first_byte)
             .expect("fast client should receive a response promptly");
-        assert!(n > 0, "expected a non-empty snapshot response");
-        assert!(
-            String::from_utf8_lossy(&buf[..n]).contains('{'),
-            "expected JSON snapshot response"
-        );
+        assert_eq!(first_byte, [b'{'], "expected JSON snapshot response");
     }
 }

@@ -37,16 +37,7 @@ fn binary_responds_to_help_or_version() {
 /// Helper: run the built binary with the given arguments.
 #[cfg(target_os = "linux")]
 fn run_binary(args: &[&str]) -> std::process::Output {
-    // Ensure binary is built first
-    let build = std::process::Command::new("cargo")
-        .args(["build", "--quiet"])
-        .current_dir(env!("CARGO_MANIFEST_DIR"))
-        .status()
-        .expect("cargo build failed");
-    assert!(build.success(), "cargo build failed");
-
-    let bin = format!("{}/target/debug/syslenz", env!("CARGO_MANIFEST_DIR"));
-    std::process::Command::new(&bin)
+    std::process::Command::new(env!("CARGO_BIN_EXE_syslenz"))
         .args(args)
         .output()
         .expect("Failed to run syslenz binary")

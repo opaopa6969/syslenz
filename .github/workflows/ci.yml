@@ -8,6 +8,7 @@ on:
 jobs:
   # Linux: full test suite
   linux:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: [self-hosted, Linux, X64, syslenz-ci]
     strategy:
       matrix:
@@ -40,14 +41,23 @@ jobs:
         run: cargo test
 
   # License/advisory/ban/source audit via cargo-deny.
-  # deny.toml is present; action pinned to v2 to avoid the v1 manifest parse error.
   deny:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: [self-hosted, Linux, X64, syslenz-ci]
     steps:
       - uses: actions/checkout@v4
-      - uses: EmbarkStudios/cargo-deny-action@v2
-        with:
-          command: check
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Check dependencies as the runner user
+        run: |
+          package=cargo-deny-0.22.2-x86_64-unknown-linux-musl
+          tool_dir=$(mktemp -d)
+          trap 'find "$tool_dir" -depth -delete' EXIT
+          curl --fail --silent --show-error --location --retry 3 \
+            "https://github.com/EmbarkStudios/cargo-deny/releases/download/0.22.2/$package.tar.gz" \
+            --output "$tool_dir/cargo-deny.tar.gz"
+          printf '%s  %s\n' 9f831cfb5d03a5093c0810091a7bd3b5e4724a1288cbe5718d8ce8cef2590adf "$tool_dir/cargo-deny.tar.gz" | sha256sum --check
+          tar -xzf "$tool_dir/cargo-deny.tar.gz" -C "$tool_dir" --strip-components=1 "$package/cargo-deny"
+          "$tool_dir/cargo-deny" --all-features --locked check
 
   # macOS build is also blocked by proc::processes (procfs crate is Linux-only).
   # Re-enable after platform abstraction is completed.
@@ -75,6 +85,7 @@ jobs:
 
   # Java SDK
   java-sdk:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: [self-hosted, Linux, X64, syslenz-ci]
     strategy:
       matrix:
