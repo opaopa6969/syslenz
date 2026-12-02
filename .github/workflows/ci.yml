@@ -8,6 +8,7 @@ on:
 jobs:
   # Linux: full test suite
   linux:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: [self-hosted, Linux, X64, syslenz-ci]
     strategy:
       matrix:
@@ -42,6 +43,7 @@ jobs:
   # License/advisory/ban/source audit via cargo-deny.
   # deny.toml is present; action pinned to v2 to avoid the v1 manifest parse error.
   deny:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: [self-hosted, Linux, X64, syslenz-ci]
     steps:
       - uses: actions/checkout@v4
@@ -75,6 +77,7 @@ jobs:
 
   # Java SDK
   java-sdk:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: [self-hosted, Linux, X64, syslenz-ci]
     strategy:
       matrix:
